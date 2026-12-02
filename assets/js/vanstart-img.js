@@ -51,13 +51,17 @@
 
   /** @returns {Promise<boolean>} true when the report was accepted */
   async function sendReport(entry, file, kind) {
+    // Reports are for signed-in users only (the worker verifies the token too)
+    let token = '';
+    try { token = (localStorage.getItem('fc_sync_user') && localStorage.getItem('fc_sync_token')) || ''; } catch {}
+    if (!token) { toast('Log eerst in om te melden / Please sign in to report'); return false; }
     const lesson = (() => { try { return localStorage.getItem('fc-lesson') || ''; } catch { return ''; } })();
     const english = String(entry.english || '');
     const message = `[IMG] ${entry.dutch} (${english}) · ${lesson} · ${kind === 'emoji' ? 'emoji' : file}`.slice(0, 500);
     try {
       const r = await fetch(WORKER + '/feedback', {
         method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
         body:    JSON.stringify({
           type: 'image',
           message,
@@ -67,9 +71,11 @@
             browser: (navigator.userAgent || '').slice(0, 80),
             screen:  `${screen.width}×${screen.height}`,
             lang:    navigator.language || '',
+            logged_in: true,
           },
         }),
       });
+      if (r.status === 401) { toast('Sessie verlopen — log opnieuw in / Session expired, sign in again'); return false; }
       if (r.status === 429) { toast('Even wachten… / Please wait a moment'); return false; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       markReported(entry.dutch, file);

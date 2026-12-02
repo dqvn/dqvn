@@ -344,6 +344,12 @@ async function handleFeedback(request, env) {
     };
     if (!img.word) return reply({ error: 'Woord is verplicht' }, 400, origin);
 
+    // Image reports need a signed-in user (valid Google id_token) — no guest reports
+    const auth = request.headers.get('Authorization') || '';
+    if (!auth.startsWith('Bearer ')) return reply({ error: 'Login required' }, 401, origin);
+    try { await verifyGoogleJWT(auth.slice(7), env.GOOGLE_CLIENT_ID); }
+    catch { return reply({ error: 'Invalid token' }, 401, origin); }
+
     dayKey = `feedback:imgday:${ipSafe}`;
     dayN   = Number(await redisGet(env.UPSTASH_URL, env.UPSTASH_TOKEN, dayKey)) || 0;
     if (dayN >= FB_IMG_DAY_MAX) return reply({ error: 'Te veel meldingen vandaag.' }, 429, origin);

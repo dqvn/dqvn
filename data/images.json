@@ -4776,7 +4776,7 @@
   "assets/img/words/jaar.jpg"
  ],
  "jaar, het": [
-  "assets/img/words/jaar-het.jpg"
+  "assets/img/words/jaar.jpg"
  ],
  "jachtluipaard": [
   "assets/img/words/jachtluipaard.jpg"
@@ -9618,7 +9618,7 @@
   "assets/img/words/week.jpg"
  ],
  "week, de": [
-  "assets/img/words/week-de.jpg"
+  "assets/img/words/week.jpg"
  ],
  "weekend, het": [
   "assets/img/words/weekend-het.jpg"
@@ -10273,5 +10273,92 @@
  ],
  "welke": [
   "assets/img/words/welke.jpg"
+ ],
+ "lamsvlees": [
+  "assets/img/words/lamsvlees.jpg"
+ ],
+ "kok": [
+  "assets/img/words/kok.jpg"
+ ],
+ "nul": [
+  "assets/img/words/nul-0.jpg"
+ ],
+ "twee": [
+  "assets/img/words/twee.jpg"
+ ],
+ "drie": [
+  "assets/img/words/drie.jpg"
+ ],
+ "vijf": [
+  "assets/img/words/vijf.jpg"
+ ],
+ "zes": [
+  "assets/img/words/zes.jpg"
+ ],
+ "zeven": [
+  "assets/img/words/zeven.jpg"
+ ],
+ "acht": [
+  "assets/img/words/acht.jpg"
+ ],
+ "negen": [
+  "assets/img/words/negen.jpg"
+ ],
+ "tien": [
+  "assets/img/words/tien.jpg"
+ ],
+ "gisteren": [
+  "assets/img/words/gisteren.jpg"
+ ],
+ "manager": [
+  "assets/img/words/manager.jpg"
+ ],
+ "ja": [
+  "assets/img/words/ja.jpg"
+ ],
+ "nee": [
+  "assets/img/words/nee.jpg"
+ ],
+ "goed": [
+  "assets/img/words/goed.jpg"
+ ],
+ "mooi": [
+  "assets/img/words/mooi.jpg"
+ ],
+ "moeilijk": [
+  "assets/img/words/moeilijk.jpg"
+ ],
+ "doen": [
+  "assets/img/words/doen.jpg"
+ ],
+ "komen": [
+  "assets/img/words/komen.jpg"
+ ],
+ "tot ziens": [
+  "assets/img/words/tot-ziens.jpg"
+ ],
+ "Ja": [
+  "assets/img/words/ja.jpg"
+ ],
+ "Nee": [
+  "assets/img/words/nee.jpg"
+ ],
+ "Ik ben...": [
+  "assets/img/words/ik-ben.jpg"
+ ],
+ "Tot ziens": [
+  "assets/img/words/tot-ziens.jpg"
+ ],
+ "moeilijk, moeilijke": [
+  "assets/img/words/moeilijk.jpg"
+ ],
+ "mooi, mooie": [
+  "assets/img/words/mooi.jpg"
+ ],
+ "komen - kom, komt, komen": [
+  "assets/img/words/komen.jpg"
+ ],
+ "Leuk je te ontmoeten": [
+  "assets/img/words/leuk-je-te-ontmoeten.jpg"
  ]
 }
