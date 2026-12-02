@@ -201,6 +201,25 @@ wrangler deploy
 
 Google Cloud Console: add your GitHub Pages origin to **Authorized JavaScript origins** (no trailing slash, no redirect URIs needed).
 
+### Storage backend: Upstash Redis vs Cloudflare KV / Durable Objects (reference, Dec 2026)
+
+Evaluated, **not migrated** — Upstash Redis stays. Free-plan numbers are from memory; re-check the current Upstash and Cloudflare pricing pages before deciding.
+
+What the worker keeps in Redis: per-user sync blobs `fc:{sub}` (GET → merge → SET, 90-day TTL), the feedback list (`RPUSH` / `LRANGE` / `LLEN` / `LREM` by id) + `feedback:seen` counter, short-TTL rate-limit counters (`feedback:rl*`, `story:*`), RSS/podcast caches (7-day TTL), and `SCAN fc:*` for the admin user list.
+
+| | Upstash Redis (current) | Workers KV (free) |
+|---|---|---|
+| Quota | ~500k commands/month (reads + writes share it) | ~100k reads/day, **~1k writes/day** |
+| Consistency | Strong, atomic ops | Eventual (up to ~60 s) |
+| Data model | Strings, lists, counters, TTL per second | Key-value only; TTL min 60 s; no list/counter |
+| Latency | External hop to Upstash | Same platform as the Worker |
+
+Verdict:
+- **Do not move sync, feedback or rate limits to KV.** Each sync is one write, so a few active users can exhaust ~1k writes/day and sync stops until the next day; KV has no list or atomic counter for the inbox and limiters.
+- **KV (or the Cache API) is fine for the RSS/podcast caches** (few writes, many reads).
+- If the goal is to drop the external dependency, the better targets are **Durable Objects (SQLite-backed, the only kind on the free plan)** for per-user sync (one object per `sub`, serialised so concurrent devices cannot overwrite each other) and rate limits, and **D1** for the feedback inbox (SQL, inspectable with `wrangler d1 execute`). Migrate lazily: on first sync, if the object is empty, read the old blob from Upstash. Check that a user blob stays under ~2 MB (SQLite DO row limit) first.
+- Moving mainly buys fewer moving parts (no Upstash account/secrets) and removes the read-modify-write race; it is not needed for quota reasons while usage stays small.
+
 ### localStorage keys synced
 
 | Key | Content | Merge strategy |
@@ -995,7 +1014,9 @@ Pointer-event based (mouse + touch). Ghost clone lifts on drag. Glowing insert c
 | Endpoint | Auth required | Description |
 |---|---|---|
 | `POST /sync` | Google JWT (any signed-in user) | Bidirectional merge of 9 progress keys; response includes `isAdmin` flag |
+| `POST /feedback` | None for bug/idea/general; **Google JWT for `type: "image"`** (⚑ picture reports need sign-in) | Stores a feedback entry; per-IP rate limits |
 | `GET /feedback` | Owner JWT | Returns all feedback entries from Redis |
+| `POST /feedback/delete` | Owner JWT | Deletes one feedback entry by id |
 | `GET /feedback/badge` | Owner JWT | Returns unread feedback count |
 | `GET /admin/users` | Owner JWT | Returns all synced user records |
 | `GET /rss` | None | Proxies `nu.nl` RSS; 2-layer cache (memory + Redis) |
